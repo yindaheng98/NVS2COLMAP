@@ -178,7 +178,7 @@ def pose_prior_mapper(folder, position_std, colmap_executable="colmap"):
     return execute(cmd)
 
 
-def mapper(folder, mapper_input_path=None, colmap_executable="colmap"):
+def mapper(folder, mapper_input_path=None, colmap_executable="colmap", refine_focal_length="0"):
     sparse_path = os.path.join(folder, "distorted", "sparse")
     os.makedirs(sparse_path, exist_ok=True)
     # A prior model is written directly into sparse/0. A from-scratch mapper
@@ -190,7 +190,7 @@ def mapper(folder, mapper_input_path=None, colmap_executable="colmap"):
         "--database_path", os.path.join(folder, "distorted", "database.db"),
         "--image_path", os.path.join(folder, "input"),
         "--output_path", output_path,
-        "--Mapper.ba_refine_focal_length", "0",
+        "--Mapper.ba_refine_focal_length", refine_focal_length,
         "--Mapper.ba_refine_principal_point", "0",
         "--Mapper.ba_refine_extra_params", "0",
     ]

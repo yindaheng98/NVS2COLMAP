@@ -70,7 +70,7 @@ def build_colmap_records(
 
 def run_colmap(
     folder: Path,
-    cameras: Sequence[CameraModel],
+    cameras: Sequence[CameraModel] | None = None,
     image_extension: str = ".png",
     colmap_executable: str = "colmap",
     use_gpu: str = "1",
@@ -78,13 +78,22 @@ def run_colmap(
     reestimate_pose: bool = False,
 ) -> None:
     folder = Path(folder)
+    if cameras is None and (refine_pose or reestimate_pose):
+        raise ValueError("refine_pose and reestimate_pose require cameras.")
 
     if feature_extractor(str(folder), use_gpu=use_gpu, colmap_executable=colmap_executable) != 0:
         raise RuntimeError("Feature extraction failed")
     if exhaustive_matcher(str(folder), use_gpu=use_gpu, colmap_executable=colmap_executable) != 0:
         raise RuntimeError("Feature matching failed")
 
-    if reestimate_pose:
+    if cameras is None:
+        if mapper(str(folder), colmap_executable=colmap_executable, refine_focal_length="1") != 0:
+            raise RuntimeError("Mapping failed")
+        if model_converter_txt(str(folder), colmap_executable=colmap_executable) != 0:
+            raise RuntimeError("Model conversion failed")
+        model_dir = folder / "distorted" / "sparse" / "0"
+        image_names = sorted(read_colmap_image_cameras(model_dir))
+    elif reestimate_pose:
         centers = {
             f"{camera.name}{image_extension}": camera_center(camera)
             for camera in cameras
@@ -106,6 +115,7 @@ def run_colmap(
             colmap_executable=colmap_executable,
         ) != 0:
             raise RuntimeError("Mapping failed")
+        image_names = [f"{camera.name}{image_extension}" for camera in cameras]
     else:
         colmap_cameras, colmap_images = build_colmap_records(cameras, image_extension)
         cam_ids, image_ids = read_db(str(folder))
@@ -126,12 +136,12 @@ def run_colmap(
             raise RuntimeError("Pose refinement failed")
         if mapper(str(folder), str(mapper_input_path), colmap_executable=colmap_executable) != 0:
             raise RuntimeError("Mapping failed")
+        image_names = [f"{camera.name}{image_extension}" for camera in cameras]
 
     if image_undistorter(str(folder), colmap_executable=colmap_executable) != 0:
         raise RuntimeError("Undistortion failed")
     if model_writer_txt(str(folder), colmap_executable=colmap_executable) != 0:
         raise RuntimeError("Model conversion failed")
-    image_names = [f"{camera.name}{image_extension}" for camera in cameras]
     if mask_undistorter(folder, image_names, colmap_executable=colmap_executable) != 0:
         raise RuntimeError("Mask undistortion failed")
 
