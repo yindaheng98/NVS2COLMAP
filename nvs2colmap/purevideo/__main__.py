@@ -26,6 +26,14 @@ def list_videos(folder: Path, video_extension: str) -> list[Path]:
     return videos
 
 
+def count_extracted_frames(output_pattern: Path) -> int:
+    """Return how many complete frame folders already exist, trimming a short tail."""
+    first = Path(str(output_pattern) % 1)
+    if not first.is_dir():
+        raise FileNotFoundError(f"No extracted frames at {first}")
+    return drop_frames_missing_views(output_pattern, start_number=1)
+
+
 def extract_videos(
     videos: list[Path],
     output_pattern: Path,
@@ -105,6 +113,11 @@ def parse_args() -> argparse.Namespace:
         help="Number of ffmpeg processes to run in parallel while extracting videos.",
     )
     parser.add_argument(
+        "--skip-extract",
+        action="store_true",
+        help="Run COLMAP on existing frame*/input images. Video files are not read.",
+    )
+    parser.add_argument(
         "--image-extension",
         default=".png",
         help="Image extension written by ffmpeg and read by COLMAP.",
@@ -140,20 +153,23 @@ def parse_args() -> argparse.Namespace:
 def main() -> None:
     args = parse_args()
     folder = args.path.resolve()
-    videos = list_videos(folder, args.video_extension)
-
     frame_output_pattern = folder / "frame%d"
-    n_complete = extract_videos(
-        videos=videos,
-        output_pattern=frame_output_pattern / "input",
-        start_number=args.start_number,
-        n_frames=args.n_frames,
-        ffmpeg_executable=args.ffmpeg_executable,
-        ffprobe_executable=args.ffprobe_executable,
-        ffmpeg_processes=args.ffmpeg_processes,
-        image_extension=args.image_extension,
-        frame_skip=args.frame_skip,
-    )
+    image_output_pattern = frame_output_pattern / "input"
+    if args.skip_extract:
+        n_complete = count_extracted_frames(image_output_pattern)
+    else:
+        videos = list_videos(folder, args.video_extension)
+        n_complete = extract_videos(
+            videos=videos,
+            output_pattern=image_output_pattern,
+            start_number=args.start_number,
+            n_frames=args.n_frames,
+            ffmpeg_executable=args.ffmpeg_executable,
+            ffprobe_executable=args.ffprobe_executable,
+            ffmpeg_processes=args.ffmpeg_processes,
+            image_extension=args.image_extension,
+            frame_skip=args.frame_skip,
+        )
     n_frames = n_complete if args.n_frames is None else min(args.n_frames, n_complete)
     run_video_colmap(
         output_pattern=frame_output_pattern,

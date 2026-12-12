@@ -163,6 +163,16 @@ python -m nvs2colmap.purevideo \
   --colmap-executable "${CONDA_EXE%/bin/conda}/bin/colmap"
 ```
 
+`--skip-extract` runs COLMAP on existing `frame*/input` images and does not
+read the video files:
+
+```bash
+python -m nvs2colmap.purevideo \
+  --path data/Spider \
+  --skip-extract \
+  --colmap-executable "${CONDA_EXE%/bin/conda}/bin/colmap"
+```
+
 Render a `.blend` file into camera videos next to an existing
 `poses_bounds.npy`. `blender` must be on `PATH`, or pass the executable with
 `--blender`:

@@ -34,6 +34,9 @@ python -m nvs2colmap.purevideo \
 - `--ffmpeg`: path to the `ffmpeg` executable.
 - `--ffprobe`: path to the `ffprobe` executable.
 - `--ffmpeg-processes`: number of ffmpeg processes, default `1`.
+- `--skip-extract`: run COLMAP on existing `frame*/input` images. Video files
+  are not read. A short tail whose view count differs from `frame1` is still
+  removed.
 - `--image-extension`: image extension written by ffmpeg, default `.png`.
 - `--video-extension`: video file extension to read, default `.mp4`. The dot is
   optional and matching is case-insensitive.
