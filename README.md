@@ -19,6 +19,8 @@ Utilities for converting novel view synthesis datasets to COLMAP format.
 - **Siggraph Asia 2026 VVC**: scenes with `images/<view>/<frame>`,
   `train_intri.yml`, and `train_extri.yml`. See
   `nvs2colmap/SiggraphAsia2026VVC/README.md`.
+- **Pure video**: one video per camera and no camera calibration. See
+  `nvs2colmap/purevideo/README.md`.
 
 ## Supported Datasets
 
@@ -148,6 +150,19 @@ python -m nvs2colmap.SiggraphAsia2026VVC \
   --path data/SiggraphAsia2026VVC/selfcap/sparse/test/0512_bike
 ```
 
+Estimate cameras for a directory of one uncalibrated video per camera. The
+videos are already synchronized. COLMAP maps `frame1` from scratch and later
+frames reuse those cameras:
+
+```bash
+python -m nvs2colmap.purevideo \
+  --path data/Spider \
+  --ffmpeg data/ffmpeg \
+  --ffprobe data/ffprobe \
+  --ffmpeg-processes 16 \
+  --colmap-executable "${CONDA_EXE%/bin/conda}/bin/colmap"
+```
+
 Render a `.blend` file into camera videos next to an existing
 `poses_bounds.npy`. `blender` must be on `PATH`, or pass the executable with
 `--blender`:
@@ -202,6 +217,13 @@ frame `i` (1-based) is Blender frame `blender_frames[i - 1]`.
 the `.blend` timeline. With `--frame_step 3`, the file begins `[1, 4, 7, ...]`.
 Decoding the videos with `python -m nvs2colmap.n3dv` numbers `frame*` folders
 by video frame, so `frameK` is `blender_frames[K - 1]`.
+
+For pure video scenes, one video per camera sits in the scene directory.
+Videos are decoded to `frame*/input`. COLMAP maps the first frame without a
+prior camera model and refines each focal length. Later frames reuse that
+frame's intrinsics and poses, then undistort into `images/` and `sparse/0`.
+`--start-number` selects the source frame. Output folders start at `frame1`.
+Trailing frames that do not contain every camera are removed.
 
 For ST-NeRF scenes, the scene directory holds one zip file. The default
 command extracts images to `frame*/images` and writes `frame*/sparse/0` text

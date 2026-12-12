@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "nvs2colmap"
-version = "0.9.3"
+version = "0.10.0"
 description = "Utilities for converting novel view synthesis datasets to COLMAP format."
 readme = "README.md"
 authors = [{ name = "Howard Yin", email = "yindaheng98@gmail.com" }]
@@ -48,6 +48,7 @@ nvs2colmap-n3dv = "nvs2colmap.n3dv.__main__:main"
 nvs2colmap-dynamic3dgs = "nvs2colmap.dynamic3dgs.__main__:main"
 nvs2colmap-siggraphasia2026vvc = "nvs2colmap.SiggraphAsia2026VVC.__main__:main"
 nvs2colmap-stnerf = "nvs2colmap.stnerf.__main__:main"
+nvs2colmap-purevideo = "nvs2colmap.purevideo.__main__:main"
 nvs2colmap-blender = "nvs2colmap.blender.__main__:main"
 nvs2colmap-sample-cameras = "nvs2colmap.blender.sample_cameras:main"
 
@@ -61,4 +62,5 @@ packages = { find = { include = ["nvs2colmap*"] } }
 "nvs2colmap.n3dv" = ["README.md", "reset_n3dv.sh", "reset_streamrf.sh", "reset_Robo360batch1.sh", "reset_Robo360batch2.sh"]
 "nvs2colmap.dynamic3dgs" = ["README.md", "reset_dynamic3dgs.sh"]
 "nvs2colmap.stnerf" = ["README.md", "reset_stnerf.sh"]
+"nvs2colmap.purevideo" = ["README.md"]
 "nvs2colmap.SiggraphAsia2026VVC" = ["README.md", "reset_SiggraphAsia2026VVC.sh"]
