@@ -148,14 +148,34 @@ def run_colmap(
 
 def run_video_colmap(
     output_pattern: Path,
-    cameras: Sequence[CameraModel],
     n_frames: int,
+    cameras: Sequence[CameraModel] | None = None,
     start_number: int = 1,
     image_extension: str = ".png",
     colmap_executable: str = "colmap",
     use_gpu: str = "1",
 ) -> None:
+    """Run COLMAP on each frame. Without cameras, estimate them on the first frame and reuse them."""
     output_pattern = str(output_pattern)
+    if cameras is None:
+        first_folder = Path(output_pattern % start_number)
+        run_colmap(
+            first_folder,
+            colmap_executable=colmap_executable,
+            use_gpu=use_gpu,
+        )
+        source_model = first_folder / "distorted" / "sparse" / "0"
+        image_names = sorted(read_colmap_image_cameras(source_model))
+        for frame in range(start_number + 1, start_number + n_frames):
+            copy_colmap(
+                folder=Path(output_pattern % frame),
+                source_model=source_model,
+                image_names=image_names,
+                colmap_executable=colmap_executable,
+                use_gpu=use_gpu,
+            )
+        return
+
     for frame in range(start_number, start_number + n_frames):
         run_colmap(
             folder=Path(output_pattern % frame),
