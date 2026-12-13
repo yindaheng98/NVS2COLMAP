@@ -160,17 +160,17 @@ python -m nvs2colmap.purevideo \
   --ffmpeg data/ffmpeg \
   --ffprobe data/ffprobe \
   --ffmpeg-processes 16 \
+  --use-colmap \
   --colmap-executable "${CONDA_EXE%/bin/conda}/bin/colmap"
 ```
 
-`--skip-extract` runs COLMAP on existing `frame*/input` images and does not
-read the video files:
+`--skip-extract` does not read the video files. It uses the frame images
+already on disk:
 
 ```bash
 python -m nvs2colmap.purevideo \
   --path data/Spider \
-  --skip-extract \
-  --colmap-executable "${CONDA_EXE%/bin/conda}/bin/colmap"
+  --skip-extract
 ```
 
 Render a `.blend` file into camera videos next to an existing
@@ -229,11 +229,13 @@ Decoding the videos with `python -m nvs2colmap.n3dv` numbers `frame*` folders
 by video frame, so `frameK` is `blender_frames[K - 1]`.
 
 For pure video scenes, one video per camera sits in the scene directory.
-Videos are decoded to `frame*/input`. COLMAP maps the first frame without a
-prior camera model and refines each focal length. Later frames reuse that
-frame's intrinsics and poses, then undistort into `images/` and `sparse/0`.
-`--start-number` selects the source frame. Output folders start at `frame1`.
-Trailing frames that do not contain every camera are removed.
+Videos are decoded to `frame*/images`. With `--use-colmap`, frames are written
+to `frame*/input`, COLMAP maps the first frame without a prior camera model,
+and each focal length is refined. Later frames reuse that frame's intrinsics
+and poses, then undistort into `images/` and `sparse/0`.
+`--skip-extract` uses the frame folders already on disk and does not read the
+video files. `--start-number` selects the source frame. Output folders start
+at `frame1`. Trailing frames that do not contain every camera are removed.
 
 For ST-NeRF scenes, the scene directory holds one zip file. The default
 command extracts images to `frame*/images` and writes `frame*/sparse/0` text

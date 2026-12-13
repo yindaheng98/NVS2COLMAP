@@ -115,7 +115,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--skip-extract",
         action="store_true",
-        help="Run COLMAP on existing frame*/input images. Video files are not read.",
+        help="Use existing frame images. Video files are not read.",
+    )
+    parser.add_argument(
+        "--use-colmap",
+        action="store_true",
+        help="Estimate cameras with COLMAP. Frames are written to input with this flag and to images without it.",
     )
     parser.add_argument(
         "--image-extension",
@@ -154,7 +159,8 @@ def main() -> None:
     args = parse_args()
     folder = args.path.resolve()
     frame_output_pattern = folder / "frame%d"
-    image_output_pattern = frame_output_pattern / "input"
+    image_dir_name = "input" if args.use_colmap else "images"
+    image_output_pattern = frame_output_pattern / image_dir_name
     if args.skip_extract:
         n_complete = count_extracted_frames(image_output_pattern)
     else:
@@ -171,13 +177,14 @@ def main() -> None:
             frame_skip=args.frame_skip,
         )
     n_frames = n_complete if args.n_frames is None else min(args.n_frames, n_complete)
-    run_video_colmap(
-        output_pattern=frame_output_pattern,
-        n_frames=n_frames,
-        start_number=1,
-        colmap_executable=args.colmap_executable,
-        use_gpu=args.colmap_use_gpu,
-    )
+    if args.use_colmap:
+        run_video_colmap(
+            output_pattern=frame_output_pattern,
+            n_frames=n_frames,
+            start_number=1,
+            colmap_executable=args.colmap_executable,
+            use_gpu=args.colmap_use_gpu,
+        )
     print(f"Done: {folder}")
 
 
